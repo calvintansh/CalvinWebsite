@@ -382,3 +382,48 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 
 /* nav links: land with each section's title just below the nav bar */
 .section:not(.contact) { scroll-margin-top: calc(30px - clamp(70px, 10vw, 130px)); }
+@media (min-width: 901px) { .contact { margin-top: clamp(40px, 5vw, 70px); } }
+
+/* hero bubbles react to hover like the buttons */
+.hero-badges .badge { transition: box-shadow .3s, border-color .3s, transform .25s; }
+.hero-badges .badge:hover { border-color: var(--mag); box-shadow: var(--glow); transform: translateY(-2px); }
+.hero-badges .badge-role:hover { box-shadow: 0 14px 44px rgba(255,138,31,.5); border-color: transparent; }
+
+/* ---- Contact card: the finale ---- */
+.contact-card { background: linear-gradient(160deg, rgba(255,45,149,.10), rgba(255,138,31,.07) 55%, var(--surface)); border-color: transparent; box-shadow: 0 30px 90px rgba(255,45,149,.20), 0 10px 30px rgba(255,138,31,.12); }
+.contact-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(110deg, #ff2d95, #ff8a1f, #ff2d95, #ff8a1f); background-size: 300% 100%; animation: contactBorder 7s linear infinite; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+@keyframes contactBorder { to { background-position: 300% 0; } }
+.contact-card .contact-badge { position: relative; margin: 0 auto 14px; font-weight: 600; }
+.contact-card .eyebrow { display: block; }
+.contact-btns { align-items: center; }
+.contact-btns .contact-main { font-size: 17px; padding: 0 34px; min-width: 190px; animation: contactPulse 2.6s ease-in-out infinite; }
+@keyframes contactPulse { 0%, 100% { box-shadow: 0 10px 30px rgba(255,45,149,.35); } 50% { box-shadow: 0 10px 44px rgba(255,138,31,.65); } }
+.contact-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; position: relative; }
+.contact-pills .pill { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--text); transition: border-color .3s, box-shadow .3s, transform .25s; }
+.contact-pills .pill svg { color: var(--mag-t); flex: none; }
+.contact-pills .pill:hover { border-color: var(--mag); box-shadow: var(--glow); transform: translateY(-2px); }
+@media (max-width: 900px) { .contact-btns .contact-main { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .contact-card::after, .contact-btns .contact-main { animation: none; } }
+@media (max-width: 900px) { .contact-btns .btn:not(.contact-main) { flex: 1 1 calc(50% - 7px); } .contact-pills .pill { height: 40px; font-size: 14px; } }
+
+/* Contact: LinkedIn + Resume sit at the bottom, smaller; breathing room below the card */
+.contact-btns.contact-secondary { margin-top: 18px; gap: 10px; }
+.contact-btns.contact-secondary .btn { height: 40px; padding: 0 20px; font-size: 14px; font-weight: 600; }
+.contact { margin-bottom: clamp(40px, 5vw, 70px); }
+@media (max-width: 900px) { .contact-btns.contact-secondary .btn { flex: 0 1 auto; } .contact { padding-bottom: 0; } }
+
+/* Contact: big WhatsApp + Email on top; LinkedIn, Resume, phone and email share one line below */
+.contact-extras { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 22px; position: relative; }
+.contact-extras .btn, .contact-extras .pill { box-sizing: border-box; height: 42px; padding: 0 18px; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.contact-extras .btn { box-shadow: none; }
+.contact-extras .btn.btn-ghost:hover, .contact-extras .pill:hover { border-color: var(--mag); box-shadow: var(--glow); }
+.contact { margin-bottom: clamp(24px, 3vw, 40px); }
+@media (max-width: 900px) { .contact-extras .btn, .contact-extras .pill { flex: 0 1 auto; } }
+.contact-extras .pill { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); transition: border-color .3s, box-shadow .3s, transform .25s; }
+.contact-extras .pill svg { color: var(--mag-t); flex: none; width: 16px; height: 16px; }
+.contact-extras .pill:hover { transform: translateY(-2px); }
+/* small, even gap below the card: no extra centring space */
+@media (min-width: 901px) { .contact { min-height: 0; display: block; margin-bottom: clamp(24px, 3vw, 40px); } }
+
+/* Hire me / Contact: land with a gap under the nav */
+.contact { scroll-margin-top: 20px; }
