@@ -322,3 +322,11 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 .hero-badges { flex-direction: column; align-items: flex-start; gap: 12px; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 10px; }
 .badge-role { font-size: 15px; font-weight: 600; padding: 10px 18px; color: #fff; background: var(--grad-b); border-color: transparent; box-shadow: 0 8px 24px rgba(255,45,149,.28); }
+
+/* hero bubbles: identical size, stacked, left-aligned with the title */
+.hero-badges { display: grid; grid-template-columns: max-content; gap: 10px; align-items: stretch; margin-bottom: 28px; }
+.badge-row { display: contents; }
+.hero-badges .badge { box-sizing: border-box; height: 44px; padding: 0 22px; font-size: 15px; font-weight: 600; justify-content: center; white-space: nowrap; }
+.hero-title { margin-bottom: 18px; }
+.hero-role { margin-bottom: 16px; }
+@media (max-width: 520px) { .hero-badges { grid-template-columns: 1fr; } .hero-badges .badge { font-size: min(15px, 3.25vw); padding: 0 8px; } }
