@@ -19,7 +19,7 @@
   --gutter: clamp(16px, 5vw, 64px);
   --maxw: 1240px;
   --fs-h2: clamp(28px, 3.6vw, 52px);     /* section headings, same everywhere */
-  --fs-body: clamp(15px, 1.2vw, 17.5px); /* body text, same everywhere */
+  --fs-body: clamp(14.5px, 1.1vw, 16px); /* body text, same everywhere */
   --font-h: "Space Grotesk", system-ui, sans-serif;
   --font-b: "Inter", system-ui, sans-serif;
 }
@@ -219,7 +219,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 .tl-dot { position: absolute; left: -35px; top: 30px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--mag); box-shadow: 0 0 0 5px rgba(255,45,149,.15); }
 .tl-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; font-size: 13px; margin-bottom: 8px; }
 .tl-date { color: var(--ora-t); font-weight: 600; font-family: var(--font-h); letter-spacing: .04em; }
-.tl-where { color: var(--muted); }
+.tl-where { color: var(--mag-t); font-weight: 600; letter-spacing: .04em; }
 .card ul li { position: relative; padding-left: 18px; margin-bottom: 8px; font-size: var(--fs-body); line-height: 1.7; color: var(--muted); }
 .card ul li::before { content: ""; position: absolute; left: 0; top: .7em; width: 7px; height: 7px; border-radius: 2px; background: var(--grad); transform: rotate(45deg); }
 
@@ -238,7 +238,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 
 .edu-grid { display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 18px; }
 .deg { font-weight: 600; margin-bottom: 14px; font-size: var(--fs-body); }
-.edu-grid h3 { margin: 8px 0 6px; font-size: 20px; }
+.edu-grid h3 { margin: 8px 0 6px; font-size: 22px; }
 
 .contact { padding-bottom: 60px; }
 .contact-card { text-align: center; padding: clamp(24px, 2.5vw, 36px) clamp(18px, 4vw, 60px); border-radius: 32px; background: var(--surface); border: 1px solid var(--border); position: relative; overflow: hidden; backdrop-filter: blur(14px); }
@@ -370,3 +370,15 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 #about .about-text p:not(.muted) { font-size: clamp(14.5px, 1.1vw, 16px); line-height: 1.6; }
 #about .facts .muted { font-size: clamp(13px, 1vw, 15px); }
 @media (min-width: 901px) { #about .about-text .facts .muted { font-size: clamp(13px, 1vw, 15px); } }
+
+/* contact buttons match the hero buttons */
+.contact-btns .btn { box-sizing: border-box; height: 55px; padding: 0 26px; font-size: 16px; font-weight: 600; line-height: 1; justify-content: center; white-space: nowrap; }
+
+/* Contact is the last section: give it a full screen so anchor links land with the card in view */
+@media (min-width: 901px) {
+  .contact { padding-top: 0; padding-bottom: 0; min-height: calc(100svh - 80px - 85px); display: flex; align-items: center; }
+  .contact .contact-card { width: 100%; }
+}
+
+/* nav links: land with each section's title just below the nav bar */
+.section:not(.contact) { scroll-margin-top: calc(30px - clamp(70px, 10vw, 130px)); }
