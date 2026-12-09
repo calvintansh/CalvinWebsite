@@ -346,3 +346,27 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 .hero-badges .badge-sg { padding: 0 18px; }
 @media (max-width: 520px) { .hero-badges { grid-template-columns: 1fr; } .hero-badges .badge { font-size: min(15px, 3.25vw); padding: 0 8px; } .hero-cta .btn { font-size: 15px; } }
 .card ul li strong { color: var(--text); font-weight: 600; }
+
+/* About: larger text; volunteer line sits right above the hobbies */
+#about .about-text { justify-content: flex-start; }
+#about .about-text p:not(.muted) { font-size: clamp(16px, 1.3vw, 19px); }
+#about .facts { margin-top: auto; }
+#about .facts .muted { font-size: clamp(15px, 1.2vw, 17.5px); }
+#about .hobbies { margin-top: 0; }
+@media (min-width: 901px) { #about .about-text .facts .muted { font-size: clamp(14px, 1.1vw, 16px); } }
+
+/* About: second title above the second paragraph */
+.about-sub { font-family: var(--font-h); font-weight: 700; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.15; margin: 6px 0 -2px; letter-spacing: -.01em; }
+@media (min-width: 901px) { #about .about-grid { grid-template-columns: 1.2fr .8fr; } }
+
+/* About: both titles share one size */
+#about .about-title, #about .about-sub { font-family: var(--font-h); font-weight: 700; font-size: clamp(24px, 2.7vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0; }
+#about .about-sub { margin-top: 6px; }
+#about .about-text p:not(.muted) { font-size: clamp(16px, 1.45vw, 21px); }
+
+/* About: titles match the other section titles; body text smaller to make room */
+#about .about-title, #about .about-sub { font-size: var(--fs-h2); line-height: 1.1; }
+#about .about-sub { margin-top: 4px; }
+#about .about-text p:not(.muted) { font-size: clamp(14.5px, 1.1vw, 16px); line-height: 1.6; }
+#about .facts .muted { font-size: clamp(13px, 1vw, 15px); }
+@media (min-width: 901px) { #about .about-text .facts .muted { font-size: clamp(13px, 1vw, 15px); } }
