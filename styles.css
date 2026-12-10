@@ -1,6 +1,6 @@
 :root {
-  --bg: #0b1020;
-  --bg2: #111832;
+  --bg: #05070f;
+  --bg2: #090d1c;
   --surface: rgba(255,255,255,.045);
   --surface-2: rgba(255,255,255,.08);
   --border: rgba(255,255,255,.1);
@@ -451,3 +451,6 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 /* poster frame: same gradient border and glow as the profile photo (still 1px) */
 .poster { border: 1px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; box-shadow: var(--shadow), 0 0 80px rgba(99,102,241,.25); }
 .poster:hover { border-color: transparent; box-shadow: var(--shadow), 0 0 80px rgba(99,102,241,.25); }
+
+/* poster frame: border doubled to 2px (the image sits inside, so it shrinks slightly) */
+.poster { border-width: 2px; }
