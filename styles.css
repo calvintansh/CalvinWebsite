@@ -497,4 +497,4 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 }
 
 /* mobile: tighter gap between the hero buttons and the stat cards */
-@media (max-width: 640px) { .stats { padding-top: 0; } .hero { padding-bottom: 60px; } }
+@media (max-width: 640px) { .stats { padding-top: 0; } .hero { padding-bottom: 34px; } }
