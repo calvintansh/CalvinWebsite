@@ -427,3 +427,15 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 
 /* Hire me / Contact: land with a gap under the nav */
 .contact { scroll-margin-top: 20px; }
+
+/* QA: hero photo right edge lines up with the content edge (frame was a few px wider than its column) */
+@media (min-width: 901px) { .photo-parallax { grid-template-columns: minmax(0, 1fr); place-items: center end; } }
+
+/* QA mobile: hero bubbles and buttons keep the same 55px height and 16px font (text wraps instead of shrinking); Let's talk on its own row, LinkedIn + Resume share the next row */
+@media (max-width: 520px) {
+  .hero-badges .badge, .hero-cta .btn { font-size: 16px; }
+  .hero-badges .badge { padding: 0 14px; white-space: normal; text-align: center; line-height: 1.2; }
+  .hero-cta .btn:first-child { flex: 1 1 100%; }
+  .hero-cta .btn.btn-ghost { flex: 1 1 calc(50% - 7px); }
+}
+@media (max-width: 640px) { .fc1 { top: 2%; } }
