@@ -28,7 +28,6 @@
   (function initTheme() {
     var saved = null;
     try { saved = localStorage.getItem('theme'); } catch (e) {}
-    if (!saved && window.matchMedia('(prefers-color-scheme: light)').matches) saved = 'light';
     if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
     $('#themeToggle').addEventListener('click', function () { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); });
   })();
