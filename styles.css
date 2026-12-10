@@ -495,3 +495,6 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
   .hero-title { font-size: min(8.6vw, 64px); }
   .nav-links { background: color-mix(in srgb, var(--bg2), var(--text) 6%); }
 }
+
+/* mobile: tighter gap between the hero buttons and the stat cards */
+@media (max-width: 640px) { .stats { padding-top: 0; } .hero { padding-bottom: 60px; } }
