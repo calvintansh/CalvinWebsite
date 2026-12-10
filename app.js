@@ -216,20 +216,36 @@
       isMobile = W < 768;
       if (!running || reduced) draw(0);
     }
+    var lx = -9999, ly = -9999, str = 0;
     function draw(t) {
       var light = getTheme() === 'light';
       var rgb = light ? '79,88,196' : '141,150,240';
-      var gap = isMobile ? 26 : 30, R = 150;
+      var gap = isMobile ? 26 : 30, R = 150, R2 = R * R;
       var oy = -((sy * 0.12) % gap);
+      var active = mx > -9000;
+      if (active) { lx = mx; ly = my; }
+      str += ((active ? 1 : 0) - str) * (active ? 0.5 : 0.15);
+      if (str < 0.01) str = 0;
+      var base = light ? 0.2 : 0.18, boost = light ? 0.5 : 0.6;
       ctx.clearRect(0, 0, W, H);
+      /* dots away from the pointer: one path, one fill (cheap) */
+      var pulse = reduced ? 0 : Math.sin(t / 1800) * 0.02;
+      ctx.fillStyle = 'rgba(' + rgb + ',' + (base + pulse).toFixed(3) + ')';
+      ctx.beginPath();
+      var near = [];
       for (var x = gap / 2; x < W + gap; x += gap) {
         for (var y = gap / 2 + oy; y < H + gap; y += gap) {
-          var d = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
-          var near = d < R ? 1 - d / R : 0;
-          var a = (light ? 0.2 : 0.18) + near * (light ? 0.5 : 0.6) + (reduced ? 0 : Math.sin((x + y) / 90 + t / 1800) * 0.025);
-          ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
-          ctx.beginPath(); ctx.arc(x, y, 1.1 + near * 1.3, 0, 6.2832); ctx.fill();
+          var dx = x - lx, dy = y - ly;
+          if (str > 0 && dx * dx + dy * dy < R2) { near.push(x, y); continue; }
+          ctx.moveTo(x + 1.1, y); ctx.arc(x, y, 1.1, 0, 6.2832);
         }
+      }
+      ctx.fill();
+      for (var i = 0; i < near.length; i += 2) {
+        var d = Math.sqrt((near[i] - lx) * (near[i] - lx) + (near[i + 1] - ly) * (near[i + 1] - ly));
+        var n = (1 - d / R) * str;
+        ctx.fillStyle = 'rgba(' + rgb + ',' + (base + n * boost).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(near[i], near[i + 1], 1.1 + n * 1.3, 0, 6.2832); ctx.fill();
       }
     }
     function frame(t) { draw(t); raf = running ? requestAnimationFrame(frame) : 0; }
@@ -238,6 +254,9 @@
     window.addEventListener('mousemove', function (e) { if (touching) return; mx = e.clientX; my = e.clientY; }, { passive: true });
     function tpos(e) { var t = e.touches[0]; if (t) { touching = true; mx = t.clientX; my = t.clientY; } }
     window.addEventListener('touchstart', tpos, { passive: true });
+    function ppos(e) { if (e.pointerType === 'touch') { touching = true; mx = e.clientX; my = e.clientY; } }
+    window.addEventListener('pointerdown', ppos, { passive: true });
+    window.addEventListener('pointermove', ppos, { passive: true });
     window.addEventListener('touchmove', tpos, { passive: true });
     function tend() { mx = my = -9999; setTimeout(function () { touching = false; }, 600); }
     window.addEventListener('touchend', tend, { passive: true });
