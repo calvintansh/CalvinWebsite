@@ -186,12 +186,14 @@
 
     $$('.tilt').forEach(function (el) {
       var big = el.classList.contains('photo-frame');
-      var max = big ? 9 : 5;
+      var max = 9;
       el.addEventListener('mousemove', function (e) {
         var r = el.getBoundingClientRect();
         var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        el.style.transition = 'transform .12s ease-out, border-color .3s, box-shadow .3s';
-        el.style.transform = 'perspective(900px) rotateX(' + ((0.5 - py) * max * 2).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * max * 2).toFixed(2) + 'deg) translateZ(0)';
+        if (big) {
+          el.style.transition = 'transform .12s ease-out, border-color .3s, box-shadow .3s';
+          el.style.transform = 'perspective(900px) rotateX(' + ((0.5 - py) * max * 2).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * max * 2).toFixed(2) + 'deg) translateZ(0)';
+        }
         el.style.setProperty('--mx', px * 100 + '%'); el.style.setProperty('--my', py * 100 + '%');
       });
       el.addEventListener('mouseleave', function () {
@@ -203,120 +205,56 @@
 
   /* ---------- Three.js particle network background ---------- */
   (function initBackground() {
-    var canvas = $('#bg');
-    if (!window.THREE || reduced) return;
-    var renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true }); }
-    catch (e) { return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x000000, 0);
-
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
-    camera.position.z = 70;
-    var group = new THREE.Group(); scene.add(group);
-
-    var N = isMobile ? 55 : 130, MAXD = isMobile ? 20 : 22;
-    var BX = 90, BY = 55, BZ = 35;
-    var pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N * 3), base = [];
-    var cA = new THREE.Color(0x6366f1), cB = new THREE.Color(0x38bdf8), tmp = new THREE.Color();
-    for (var i = 0; i < N; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * BX * 2;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * BY * 2;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * BZ * 2;
-      vel[i * 3] = (Math.random() - 0.5) * 0.05;
-      vel[i * 3 + 1] = (Math.random() - 0.5) * 0.05;
-      vel[i * 3 + 2] = (Math.random() - 0.5) * 0.03;
-      tmp.copy(cA).lerp(cB, Math.random());
-      base.push([tmp.r, tmp.g, tmp.b]);
-      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
-    }
-    // soft round sprite
-    var sc = document.createElement('canvas'); sc.width = sc.height = 64;
-    var sx = sc.getContext('2d'), g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
-    var sprite = new THREE.CanvasTexture(sc);
-
-    var pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    var pm = new THREE.PointsMaterial({ size: isMobile ? 2.6 : 2.2, map: sprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
-    group.add(new THREE.Points(pg, pm));
-
-    var MAXSEG = N * 7;
-    var lp = new Float32Array(MAXSEG * 6), lc = new Float32Array(MAXSEG * 6);
-    var lg = new THREE.BufferGeometry();
-    lg.setAttribute('position', new THREE.BufferAttribute(lp, 3).setUsage(THREE.DynamicDrawUsage));
-    lg.setAttribute('color', new THREE.BufferAttribute(lc, 3).setUsage(THREE.DynamicDrawUsage));
-    var lm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-    group.add(new THREE.LineSegments(lg, lm));
-
-    var light = getTheme() === 'light';
-    function applyTheme(t) {
-      light = t === 'light';
-      var bl = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-      pm.blending = bl; lm.blending = bl;
-      pm.opacity = light ? 0.85 : 1; lm.opacity = light ? 0.35 : 0.55;
-      pm.needsUpdate = lm.needsUpdate = true;
-    }
-    applyTheme(getTheme()); themeListeners.push(applyTheme);
-
+    /* subtle dot grid that brightens softly around the cursor */
+    var canvas = $('#bg'), ctx = canvas.getContext('2d');
+    var W = 0, H = 0, dpr = 1, mx = -9999, my = -9999, sy = 0, raf = 0, running = true;
     function resize() {
-      var w = window.innerWidth, h = window.innerHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h; camera.updateProjectionMatrix();
-      isMobile = w < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      isMobile = W < 768;
+      if (!running || reduced) draw(0);
     }
-    resize(); window.addEventListener('resize', resize);
-
-    var tx = 0, ty = 0, sy = 0;
-    window.addEventListener('mousemove', function (e) { tx = (e.clientX / innerWidth - 0.5); ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
-    window.addEventListener('scroll', function () { sy = window.scrollY; }, { passive: true });
-
-    var clock = new THREE.Clock();
-    function frame() {
-      var t = clock.getElapsedTime();
-      for (var i = 0; i < N; i++) {
-        var k = i * 3;
-        pos[k] += vel[k]; pos[k + 1] += vel[k + 1]; pos[k + 2] += vel[k + 2];
-        if (pos[k] > BX || pos[k] < -BX) vel[k] *= -1;
-        if (pos[k + 1] > BY || pos[k + 1] < -BY) vel[k + 1] *= -1;
-        if (pos[k + 2] > BZ || pos[k + 2] < -BZ) vel[k + 2] *= -1;
-      }
-      pg.attributes.position.needsUpdate = true;
-
-      var s = 0;
-      for (var a = 0; a < N && s < MAXSEG; a++) {
-        for (var b = a + 1; b < N && s < MAXSEG; b++) {
-          var dx = pos[a * 3] - pos[b * 3], dy = pos[a * 3 + 1] - pos[b * 3 + 1], dz = pos[a * 3 + 2] - pos[b * 3 + 2];
-          var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-          if (d < MAXD) {
-            var f = light ? 1 : 1 - d / MAXD, o = s * 6;
-            lp[o] = pos[a * 3]; lp[o + 1] = pos[a * 3 + 1]; lp[o + 2] = pos[a * 3 + 2];
-            lp[o + 3] = pos[b * 3]; lp[o + 4] = pos[b * 3 + 1]; lp[o + 5] = pos[b * 3 + 2];
-            lc[o] = base[a][0] * f; lc[o + 1] = base[a][1] * f; lc[o + 2] = base[a][2] * f;
-            lc[o + 3] = base[b][0] * f; lc[o + 4] = base[b][1] * f; lc[o + 5] = base[b][2] * f;
-            s++;
-          }
+    function draw(t) {
+      var light = getTheme() === 'light';
+      var rgb = light ? '79,88,196' : '141,150,240';
+      var gap = isMobile ? 26 : 30, R = 150;
+      var oy = -((sy * 0.12) % gap);
+      ctx.clearRect(0, 0, W, H);
+      for (var x = gap / 2; x < W + gap; x += gap) {
+        for (var y = gap / 2 + oy; y < H + gap; y += gap) {
+          var d = Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
+          var near = d < R ? 1 - d / R : 0;
+          var a = (light ? 0.2 : 0.18) + near * (light ? 0.5 : 0.6) + (reduced ? 0 : Math.sin((x + y) / 90 + t / 1800) * 0.025);
+          ctx.fillStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(x, y, 1.1 + near * 1.3, 0, 6.2832); ctx.fill();
         }
       }
-      lg.setDrawRange(0, s * 2);
-      lg.attributes.position.needsUpdate = true; lg.attributes.color.needsUpdate = true;
-
-      group.rotation.y += ((tx * 0.5 + t * 0.03) - group.rotation.y) * 0.04;
-      group.rotation.x += ((ty * 0.3) - group.rotation.x) * 0.04;
-      group.position.y += ((sy * 0.015) - group.position.y) * 0.06;
-      renderer.render(scene, camera);
-      raf = running ? requestAnimationFrame(frame) : 0;
     }
-
-    // stop work when the tab is hidden or the GPU context is lost
-    var running = true, raf = 0;
-    function start() { if (!running) { running = true; } if (!raf) raf = requestAnimationFrame(frame); }
-    function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else { running = true; start(); } });
-    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); canvas.style.display = 'none'; });
-    start();
+    function frame(t) { draw(t); raf = running ? requestAnimationFrame(frame) : 0; }
+    resize(); window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { mx = my = -9999; });
+    window.addEventListener('scroll', function () { sy = window.scrollY; if (reduced) draw(0); }, { passive: true });
+    themeListeners.push(function () { if (reduced) draw(0); });
+    if (reduced) { draw(0); return; }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+      else if (!raf) { running = true; raf = requestAnimationFrame(frame); }
+    });
+    raf = requestAnimationFrame(frame);
+  })();
+  /* poster: enlarge on hover, sized to fit the screen */
+  (function () {
+    var p = $('.poster');
+    if (!p || !window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)').matches) return;
+    function fit() {
+      var h = p.getBoundingClientRect().height;
+      var z = Math.max(1.05, Math.min(1.6, (window.innerHeight - 120) / h)) * 1.2;
+      p.style.setProperty('--pz', z.toFixed(3));
+    }
+    p.addEventListener('mouseenter', fit);
+    p.addEventListener('focus', fit);
   })();
 })();
