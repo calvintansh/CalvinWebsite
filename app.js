@@ -234,7 +234,14 @@
     }
     function frame(t) { draw(t); raf = running ? requestAnimationFrame(frame) : 0; }
     resize(); window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    var touching = false;
+    window.addEventListener('mousemove', function (e) { if (touching) return; mx = e.clientX; my = e.clientY; }, { passive: true });
+    function tpos(e) { var t = e.touches[0]; if (t) { touching = true; mx = t.clientX; my = t.clientY; } }
+    window.addEventListener('touchstart', tpos, { passive: true });
+    window.addEventListener('touchmove', tpos, { passive: true });
+    function tend() { mx = my = -9999; setTimeout(function () { touching = false; }, 600); }
+    window.addEventListener('touchend', tend, { passive: true });
+    window.addEventListener('touchcancel', tend, { passive: true });
     document.documentElement.addEventListener('mouseleave', function () { mx = my = -9999; });
     window.addEventListener('scroll', function () { sy = window.scrollY; if (reduced) draw(0); }, { passive: true });
     themeListeners.push(function () { if (reduced) draw(0); });
