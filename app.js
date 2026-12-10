@@ -219,7 +219,7 @@
     var N = isMobile ? 55 : 130, MAXD = isMobile ? 20 : 22;
     var BX = 90, BY = 55, BZ = 35;
     var pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = new Float32Array(N * 3), base = [];
-    var cA = new THREE.Color(0xff2d95), cB = new THREE.Color(0xff8a1f), tmp = new THREE.Color();
+    var cA = new THREE.Color(0x6366f1), cB = new THREE.Color(0x38bdf8), tmp = new THREE.Color();
     for (var i = 0; i < N; i++) {
       pos[i * 3] = (Math.random() - 0.5) * BX * 2;
       pos[i * 3 + 1] = (Math.random() - 0.5) * BY * 2;
