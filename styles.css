@@ -482,4 +482,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 }
 
 /* mobile: scroll a bit further so the Contact card lands closer to the nav (section spacing unchanged) */
-@media (max-width: 900px) { .contact { scroll-margin-top: -43px; } }
+@media (max-width: 900px) {
+  .contact { scroll-margin-top: -53px; }
+  .section:not(.contact) { scroll-margin-top: calc(10px - clamp(70px, 10vw, 130px)); }
+}
