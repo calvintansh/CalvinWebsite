@@ -126,19 +126,26 @@
     update();
 
     var links = $$('.nav-links a');
-    if ('IntersectionObserver' in window) {
-      var sections = links.map(function (a) { return $(a.getAttribute('href')); }).filter(Boolean);
-      var so = new IntersectionObserver(function (es) {
-        es.forEach(function (en) {
-          if (en.isIntersecting) links.forEach(function (a) {
-            var on = a.getAttribute('href') === '#' + en.target.id;
-            a.classList.toggle('active', on);
-            if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-          });
-        });
-      }, { rootMargin: '-45% 0px -50% 0px' });
-      sections.forEach(function (s) { so.observe(s); });
+    var logo = $('.logo');
+    var sections = links.map(function (a) { return $(a.getAttribute('href')); }).filter(Boolean);
+    function markActive() {
+      var pivot = window.innerHeight * 0.45, cur = null;
+      sections.forEach(function (s) { if (s.getBoundingClientRect().top <= pivot) cur = s.id; });
+      var atBottom = window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2;
+      if (atBottom && sections.length) cur = sections[sections.length - 1].id;
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + cur;
+        a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      if (logo) {
+        logo.classList.toggle('active', cur === null);
+        if (cur === null) logo.setAttribute('aria-current', 'true'); else logo.removeAttribute('aria-current');
+      }
     }
+    window.addEventListener('scroll', markActive, { passive: true });
+    window.addEventListener('resize', markActive);
+    markActive();
 
     // mobile menu
     var btn = $('#menuBtn');
@@ -161,16 +168,10 @@
     var mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
     var live = false;
     window.addEventListener('mousemove', function (e) {
-      if (!live) { live = true; cx = e.clientX; cy = e.clientY; document.body.classList.add('cursor-live'); }
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
+      if (!live) { live = true; document.body.classList.add('cursor-live'); }
+      cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
     });
     document.documentElement.addEventListener('mouseleave', function () { live = false; document.body.classList.remove('cursor-live'); });
-    (function loop() {
-      cx += (mx - cx) * 0.16; cy += (my - cy) * 0.16;
-      cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
-      requestAnimationFrame(loop);
-    })();
     document.addEventListener('mouseover', function (e) {
       cur.classList.toggle('hover', !!e.target.closest('a, button, .chip, .stat, .tilt'));
     });

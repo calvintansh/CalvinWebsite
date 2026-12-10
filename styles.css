@@ -81,11 +81,15 @@ h1, h2, h3 { font-family: var(--font-h); line-height: 1.1; letter-spacing: -.02e
   .cursor-on, .cursor-on a, .cursor-on button { cursor: none; }
   .cursor-on .cursor, .cursor-on .cursor-dot { display: block; opacity: 0; }
   .cursor-on.cursor-live .cursor, .cursor-on.cursor-live .cursor-dot { opacity: 1; }
-  .cursor, .cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 200; border-radius: 50%; will-change: transform; }
-  .cursor { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid var(--mag);
-    transition: width .25s, height .25s, margin .25s, background .25s, border-color .25s, opacity .3s; mix-blend-mode: normal; }
-  .cursor.hover { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(99,102,241,.14); border-color: var(--ora); }
-  .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--ora); box-shadow: 0 0 14px var(--ora); transition: opacity .3s; }
+  .cursor, .cursor-dot { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 200; will-change: transform; }
+  .cursor-dot { display: none !important; }
+  .cursor { width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1px solid #818cf8; border-radius: 2px; transition: width .12s, height .12s, margin .12s, background .12s, opacity .2s; }
+  .cursor::before, .cursor::after { content: ""; position: absolute; background: #7dd3fc; }
+  .cursor::before { left: calc(50% - 11px); top: calc(50% - .5px); width: 22px; height: 1px; }
+  .cursor::after { top: calc(50% - 11px); left: calc(50% - .5px); width: 1px; height: 22px; }
+  .cursor.hover { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: rgba(56,189,248,.18); }
+  :root[data-theme="light"] .cursor { border-color: #4338ca; }
+  :root[data-theme="light"] .cursor::before, :root[data-theme="light"] .cursor::after { background: #0369a1; }
 }
 
 /* nav */
@@ -454,3 +458,19 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
 
 /* poster frame: border doubled to 2px (the image sits inside, so it shrinks slightly) */
 .poster { border-width: 2px; }
+
+/* Singapore Citizen bubble matches Open to work */
+.hero-badges .badge-sg { font-weight: 600; border-color: var(--border); padding: 0 22px; }
+
+/* header links: clearer text and a visible hover / active state */
+.nav-links a { color: #aab4dc; }
+.nav-links a:hover, .nav-links a.active, .nav-links a[aria-current="true"] { color: #ffffff; background: rgba(129,140,248,.28); }
+:root[data-theme="light"] .nav-links a { color: #2a3158; }
+:root[data-theme="light"] .nav-links a:hover, :root[data-theme="light"] .nav-links a.active, :root[data-theme="light"] .nav-links a[aria-current="true"] { color: #1e1b6b; background: rgba(67,56,202,.16); }
+@media (max-width: 900px) { .nav-links a { color: var(--text); } }
+
+/* logo behaves like the first header button: highlighted at the top, click returns to top */
+.logo { padding: 4px 16px 4px 4px; border-radius: 999px; color: var(--text); transition: background .2s, color .2s; }
+.logo:hover, .logo.active { background: rgba(129,140,248,.28); color: #fff; }
+:root[data-theme="light"] .logo:hover, :root[data-theme="light"] .logo.active { background: rgba(67,56,202,.16); color: #1e1b6b; }
+@media (max-width: 900px) { .logo { padding-right: 4px; } }
