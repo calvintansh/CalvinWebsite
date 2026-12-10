@@ -480,3 +480,6 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
   .poster { transform-origin: top right; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s; position: relative; z-index: 1; }
   .poster:hover, .poster:focus-visible { transform: scale(var(--pz, 1.5)); z-index: 20; box-shadow: var(--shadow), 0 30px 90px rgba(0,0,0,.45); }
 }
+
+/* mobile: card lands a bit higher under the nav (smaller gap above it) */
+@media (max-width: 900px) { .contact { padding-top: 40px; } }
