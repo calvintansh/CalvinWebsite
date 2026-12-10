@@ -252,13 +252,20 @@
     resize(); window.addEventListener('resize', resize);
     var touching = false;
     window.addEventListener('mousemove', function (e) { if (touching) return; mx = e.clientX; my = e.clientY; }, { passive: true });
-    function tpos(e) { var t = e.touches[0]; if (t) { touching = true; mx = t.clientX; my = t.clientY; } }
+    var gotTouch = false;
+    function tpos(e) { var t = e.touches[0]; if (t) { touching = true; gotTouch = true; mx = t.clientX; my = t.clientY; } }
     window.addEventListener('touchstart', tpos, { passive: true });
-    function ppos(e) { if (e.pointerType === 'touch') { touching = true; mx = e.clientX; my = e.clientY; } }
+    function ppos(e) { if (e.pointerType === 'touch') { touching = true; gotTouch = true; mx = e.clientX; my = e.clientY; } }
     window.addEventListener('pointerdown', ppos, { passive: true });
     window.addEventListener('pointermove', ppos, { passive: true });
     window.addEventListener('touchmove', tpos, { passive: true });
-    function tend() { mx = my = -9999; setTimeout(function () { touching = false; }, 600); }
+    function tend(e) {
+      /* a touch that only stopped a fast scroll sends no start/move: flash the spot where the finger lifted */
+      var t = e.changedTouches && e.changedTouches[0];
+      if (t) { lx = t.clientX; ly = t.clientY; str = 1; }
+      gotTouch = false; mx = my = -9999; touching = true;
+      setTimeout(function () { touching = false; }, 600);
+    }
     window.addEventListener('touchend', tend, { passive: true });
     window.addEventListener('touchcancel', tend, { passive: true });
     document.documentElement.addEventListener('mouseleave', function () { mx = my = -9999; });
