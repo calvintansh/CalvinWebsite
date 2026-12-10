@@ -290,4 +290,17 @@
     p.addEventListener('mouseenter', fit);
     p.addEventListener('focus', fit);
   })();
+  /* phones: jump straight to Contact instead of a long smooth scroll through the whole page */
+  (function () {
+    var target = $('#contact');
+    if (!target) return;
+    $$('a[href="#contact"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (window.innerWidth > 900) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (history.replaceState) history.replaceState(null, '', '#contact');
+      });
+    });
+  })();
 })();
