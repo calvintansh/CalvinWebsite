@@ -481,5 +481,5 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--gutter); }
   .poster:hover, .poster:focus-visible { transform: scale(var(--pz, 1.5)); z-index: 20; box-shadow: var(--shadow), 0 30px 90px rgba(0,0,0,.45); }
 }
 
-/* mobile: card lands a bit higher under the nav (smaller gap above it) */
-@media (max-width: 900px) { .contact { padding-top: 40px; } }
+/* mobile: scroll a bit further so the Contact card lands closer to the nav (section spacing unchanged) */
+@media (max-width: 900px) { .contact { scroll-margin-top: -28px; } }
